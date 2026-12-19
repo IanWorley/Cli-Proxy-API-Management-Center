@@ -12,12 +12,13 @@ import { generateSecureApiKey } from '@/utils/apiKey';
 import { maskApiKey } from '@/utils/format';
 import { isValidApiKeyCharset } from '@/utils/validation';
 import { ApiKeyStrengthMeter } from './ApiKeyStrengthMeter';
+import type { ClientApiKey } from '@/types/config';
 import styles from './Blocks.module.scss';
 
 interface ApiKeysCardEditorProps {
-  value: string;
+  value: ClientApiKey[];
   disabled?: boolean;
-  onChange: (nextValue: string) => void;
+  onChange: (nextValue: ClientApiKey[]) => void;
 }
 
 export const ApiKeysCardEditor = memo(function ApiKeysCardEditor(props: ApiKeysCardEditorProps) {
@@ -26,7 +27,7 @@ export const ApiKeysCardEditor = memo(function ApiKeysCardEditor(props: ApiKeysC
 });
 
 function ScopedApiKeysCardEditor({
-  value,
+  value: apiKeys,
   disabled,
   onChange,
   apiBase,
@@ -35,16 +36,8 @@ function ScopedApiKeysCardEditor({
   const [nameValue, setNameValue] = useState('');
   const { t } = useTranslation();
   const showNotification = useNotificationStore((state) => state.showNotification);
-  const apiKeys = useMemo(
-    () =>
-      value
-        .split('\n')
-        .map((key) => key.trim())
-        .filter(Boolean),
-    [value]
-  );
   const nameFingerprints = useMemo(
-    () => apiKeys.map((key) => apiKeyNameFingerprint(apiBase, key)),
+    () => apiKeys.map(({ key }) => apiKeyNameFingerprint(apiBase, key)),
     [apiBase, apiKeys]
   );
   const [apiKeyIds, setApiKeyIds] = useState(() => apiKeys.map(() => makeClientId()));
@@ -79,7 +72,7 @@ function ScopedApiKeysCardEditor({
     setNames(latestNames);
     setNameValue(latestNames[nameFingerprints[editingIndex]] ?? '');
     setEditingApiKeyId(apiKeyId);
-    setInputValue(apiKeys[editingIndex] ?? '');
+    setInputValue(apiKeys[editingIndex]?.key ?? '');
     setFormError('');
     setModalOpen(true);
   };
@@ -91,15 +84,11 @@ function ScopedApiKeysCardEditor({
     setFormError('');
   };
 
-  const updateApiKeys = (nextKeys: string[]) => {
-    onChange(nextKeys.join('\n'));
-  };
-
   const handleDelete = (apiKeyId: string) => {
     const index = renderApiKeyIds.findIndex((id) => id === apiKeyId);
     if (index < 0) return;
     setApiKeyIds(renderApiKeyIds.filter((id) => id !== apiKeyId));
-    updateApiKeys(apiKeys.filter((_, i) => i !== index));
+    onChange(apiKeys.filter((_, i) => i !== index));
   };
 
   const handleSave = () => {
@@ -116,10 +105,12 @@ function ScopedApiKeysCardEditor({
     const editingIndex = editingApiKeyId
       ? renderApiKeyIds.findIndex((id) => id === editingApiKeyId)
       : -1;
+    const keyChanged = editingApiKeyId === null || apiKeys[editingIndex]?.key !== trimmed;
+    // Editing a key's value keeps its server-side name.
     const nextKeys =
       editingApiKeyId === null
-        ? [...apiKeys, trimmed]
-        : apiKeys.map((key, idx) => (idx === editingIndex ? trimmed : key));
+        ? [...apiKeys, { key: trimmed, name: '' }]
+        : apiKeys.map((entry, idx) => (idx === editingIndex ? { ...entry, key: trimmed } : entry));
     if (!saveApiKeyName(apiBase, trimmed, nameValue)) {
       setFormError(t('config_management.visual.api_keys.name_save_error'));
       return;
@@ -129,7 +120,7 @@ function ScopedApiKeysCardEditor({
     if (editingApiKeyId === null) {
       setApiKeyIds([...renderApiKeyIds, makeClientId()]);
     }
-    if (nextKeys.join('\n') !== apiKeys.join('\n')) updateApiKeys(nextKeys);
+    if (keyChanged) onChange(nextKeys);
     closeModal();
   };
 
@@ -159,13 +150,13 @@ function ScopedApiKeysCardEditor({
         <div className={styles.emptyState}>{t('config_management.visual.api_keys.empty')}</div>
       ) : (
         <ol className={styles.apiKeyList}>
-          {apiKeys.map((key, index) => (
+          {apiKeys.map(({ key, name }, index) => (
             <li key={renderApiKeyIds[index] ?? `${key}-${index}`} className={styles.apiKeyRow}>
               <span className={styles.apiKeyIndex}>#{index + 1}</span>
               <span className={styles.apiKeyMeta}>
                 <span className={styles.apiKeyName}>
                   {names[nameFingerprints[index]] ??
-                    t('config_management.visual.api_keys.input_label')}
+                    (name || t('config_management.visual.api_keys.input_label'))}
                 </span>
                 <span className={styles.apiKeyValue}>{maskApiKey(String(key || ''))}</span>
               </span>

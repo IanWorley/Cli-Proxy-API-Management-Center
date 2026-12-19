@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 import { CONFIG_FIELD_SEARCH_INDEX } from '../src/features/config/searchIndex';
 import { FIELD_VALUE_KEYS } from '../src/features/config/constants';
+import type { ClientApiKey } from '../src/types/config';
 import { DEFAULT_VISUAL_VALUES, type VisualConfigValues } from '../src/types/visualConfig';
 import { readCommercialModeFromYaml } from '../src/features/config/hooks/useConfigDocument';
 import {
@@ -10,7 +11,7 @@ import {
   parseRoutingStrategy,
 } from '../src/hooks/useVisualConfig';
 import { buildConfigPatch } from '../src/services/api/configPatch';
-import { runVisualConfig } from './helpers/visualConfig';
+import { plainKeys, runVisualConfig } from './helpers/visualConfig';
 
 const fixture = readFileSync(new URL('./fixtures/visualConfig-v8.yaml', import.meta.url), 'utf8');
 
@@ -20,7 +21,7 @@ describe('v8 visual config contract', () => {
     expect(config.visualValues).toMatchObject({
       host: 'localhost',
       port: '8317',
-      apiKeysText: 'fixture-client',
+      apiKeys: [{ key: 'fixture-client', name: '' }],
       commercialMode: false,
       wsAuth: false,
       requestRetry: '0',
@@ -42,13 +43,13 @@ describe('v8 visual config contract', () => {
   });
 
   test('client key writes and deletion never replace upstream provider groups', () => {
-    for (const apiKeysText of ['new-fixture-client', '']) {
-      const config = runVisualConfig(fixture, [{ apiKeysText }]);
+    for (const keys of [['new-fixture-client'], []]) {
+      const config = runVisualConfig(fixture, [{ apiKeys: plainKeys(keys) }]);
       const output = parseYaml(config.applyVisualChangesToYaml(fixture));
       expect(output['api-keys']).toEqual(parseYaml(fixture)['api-keys']);
-      expect(output.access?.['api-keys']).toEqual(apiKeysText ? [apiKeysText] : undefined);
+      expect(output.access?.['api-keys']).toEqual(keys.length ? keys : undefined);
     }
-    expect(runVisualConfig('api-keys:\n  codex: []\n').visualValues.apiKeysText).toBe('');
+    expect(runVisualConfig('api-keys:\n  codex: []\n').visualValues.apiKeys).toEqual([]);
   });
 
   test('client key edits keep unchanged YAML lines and comments even when indices shift', () => {
@@ -62,7 +63,7 @@ describe('v8 visual config contract', () => {
       '',
     ].join('\n');
     const apply = (keys: string[]) =>
-      runVisualConfig(before, [{ apiKeysText: keys.join('\n') }]).applyVisualChangesToYaml(before);
+      runVisualConfig(before, [{ apiKeys: plainKeys(keys) }]).applyVisualChangesToYaml(before);
     expect(apply(['fixture-a', 'fixture-new', 'fixture-c'])).toBe(
       before.replace('fixture-b', 'fixture-new')
     );
@@ -73,9 +74,9 @@ describe('v8 visual config contract', () => {
 
   test('replacing a tagged non-string client key writes a string and retains its comment', () => {
     const before = 'access:\n  api-keys:\n    - !!int 42 # changed\n    - !!str keep # unchanged\n';
-    const output = runVisualConfig(before, [{ apiKeysText: '123\nkeep' }]).applyVisualChangesToYaml(
-      before
-    );
+    const output = runVisualConfig(before, [
+      { apiKeys: plainKeys(['123', 'keep']) },
+    ]).applyVisualChangesToYaml(before);
     expect(parseYaml(output).access['api-keys']).toEqual(['123', 'keep']);
     expect(output).toContain('# changed');
     expect(output).toContain('!!str keep # unchanged');
@@ -92,13 +93,69 @@ describe('v8 visual config contract', () => {
       '',
     ].join('\n');
     const keys = ['fixture-b', 'fixture-a', 'fixture-a'];
-    const output = runVisualConfig(before, [
-      { apiKeysText: keys.join('\n') },
-    ]).applyVisualChangesToYaml(before);
+    const output = runVisualConfig(before, [{ apiKeys: plainKeys(keys) }]).applyVisualChangesToYaml(
+      before
+    );
     expect(parseYaml(output)).toEqual({ access: { 'api-keys': keys }, external: 'fixture-b' });
     expect(output).toContain('external: *client');
     expect(output).toContain('# first');
     expect(output).toContain('# second');
+  });
+
+  describe('client key names', () => {
+    const before = [
+      'access:',
+      '  api-keys:',
+      '    - key: named-a',
+      '      name: desk-cli # named',
+      '    - plain-b',
+      '    - key: named-c',
+      '      name: laptop',
+      '',
+    ].join('\n');
+    const named = (key: string, name: string) => ({ key, name });
+    const apply = (keys: ClientApiKey[]) =>
+      parseYaml(runVisualConfig(before, [{ apiKeys: keys }]).applyVisualChangesToYaml(before))
+        .access['api-keys'];
+
+    test('reads named entries with their names', () => {
+      expect(runVisualConfig(before).visualValues.apiKeys).toEqual([
+        named('named-a', 'desk-cli'),
+        named('plain-b', ''),
+        named('named-c', 'laptop'),
+      ]);
+    });
+
+    test('saving without changes leaves the document untouched', () => {
+      expect(runVisualConfig(before).applyVisualChangesToYaml(before)).toBe(before);
+    });
+
+    test('adding, deleting and reordering keys keeps every surviving name', () => {
+      expect(
+        apply([named('named-c', 'laptop'), named('named-a', 'desk-cli'), named('new-d', '')])
+      ).toEqual([
+        { key: 'named-c', name: 'laptop' },
+        { key: 'named-a', name: 'desk-cli' },
+        'new-d',
+      ]);
+    });
+
+    test('editing a named key value keeps its name', () => {
+      expect(
+        apply([named('rotated-a', 'desk-cli'), named('plain-b', ''), named('named-c', 'laptop')])
+      ).toEqual([
+        { key: 'rotated-a', name: 'desk-cli' },
+        'plain-b',
+        { key: 'named-c', name: 'laptop' },
+      ]);
+    });
+
+    test('a deleted key never lends its name to the key that moves into its slot', () => {
+      expect(apply([named('rotated-b', ''), named('named-c', 'laptop')])).toEqual([
+        'rotated-b',
+        { key: 'named-c', name: 'laptop' },
+      ]);
+    });
   });
 
   test('OAuth edits stay OAuth-only and preserve unmoved routing and plugin fields', () => {
@@ -381,8 +438,7 @@ describe('v8 scalar read/write path parity', () => {
       const path = [...entry.yamlKeys!];
       if (field === 'tlsEnable') path.push('enable');
       if (field === 'pluginsEnabled') path.push('enabled');
-      const expected =
-        field === 'apiKeysText' ? [value] : numericFields.has(field) ? Number(value) : value;
+      const expected = numericFields.has(field) ? Number(value) : value;
       expect(
         path.reduce<unknown>(
           (node, key) => (node as Record<string, unknown>)[key],

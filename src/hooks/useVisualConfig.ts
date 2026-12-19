@@ -31,6 +31,12 @@ import {
 } from '@/services/api/configYaml';
 import { assertConfigListsUnchanged, ConfigDraftConflictError } from '@/services/api/configPatch';
 import {
+  ClientApiKeyFormatError,
+  parseClientApiKey,
+  serializeClientApiKey,
+} from '@/services/api/apiKeys';
+import type { ClientApiKey } from '@/types/config';
+import {
   ADDITION_FIELDS,
   ICE_KEY,
   readVisualAdditions,
@@ -105,15 +111,38 @@ function areSensitiveReplacementsEqual(
   );
 }
 
-function parseApiKeysText(raw: unknown): string {
-  if (!Array.isArray(raw)) return '';
+/** Hand-edited YAML may hold entries the editor cannot show (such as numbers); skip them. */
+function parseClientKeysFromYaml(raw: unknown): ClientApiKey[] {
+  if (!Array.isArray(raw)) return [];
 
-  const keys: string[] = [];
-  for (const item of raw) {
-    const key = typeof item === 'string' ? item.trim() : '';
-    if (key) keys.push(key);
+  const keys: ClientApiKey[] = [];
+  raw.forEach((item, index) => {
+    try {
+      const entry = parseClientApiKey(item, index);
+      const key = entry.key.trim();
+      if (key) keys.push({ ...entry, key });
+    } catch (error) {
+      if (!(error instanceof ClientApiKeyFormatError)) throw error;
+    }
+  });
+  return keys;
+}
+
+const areClientKeysEqual = (left: ClientApiKey[], right: ClientApiKey[]): boolean =>
+  left.length === right.length &&
+  left.every((entry, i) => entry.key === right[i].key && entry.name === right[i].name);
+
+function clientKeyOfNode(item: unknown): string | undefined {
+  if (isScalar(item)) {
+    if (typeof item.value !== 'string') return undefined;
+    if (item.tag && item.tag !== 'tag:yaml.org,2002:str') return undefined;
+    return item.value;
   }
-  return keys.join('\n');
+  if (isMap(item)) {
+    const key = item.get('key');
+    return typeof key === 'string' ? key : undefined;
+  }
+  return undefined;
 }
 
 type YamlDocument = ReturnType<typeof parseDocument>;
@@ -171,7 +200,11 @@ function setStringListInDoc(doc: YamlDocument, path: YamlPath, values: string[])
   if (docHas(doc, path)) deletePathInDoc(doc, path);
 }
 
-function writeClientKeys(doc: YamlDocument, keys: string[]): void {
+/**
+ * Existing nodes are matched by key and kept as they are, so names in the latest
+ * document (including ones renamed elsewhere) survive edits made in this editor.
+ */
+function writeClientKeys(doc: YamlDocument, keys: ClientApiKey[]): void {
   const path = ['access', 'api-keys'];
   if (!keys.length) {
     if (doc.hasIn(path)) doc.deleteIn(path);
@@ -179,12 +212,12 @@ function writeClientKeys(doc: YamlDocument, keys: string[]): void {
   }
   const seq = doc.getIn(path, true);
   if (!isSeq(seq) || seq.anchor) {
-    doc.setIn(path, keys);
+    doc.setIn(path, keys.map(serializeClientApiKey));
     return;
   }
 
   // Reserve existing nodes by value first. A deletion can shift every later index;
-  // their quotes and comments belong to those keys, not to their old positions.
+  // their quotes, comments and names belong to those keys, not to their old positions.
   const indices = new Map<string, number[]>();
   const finalAnchorIndex = new Map<string, number>();
   for (let i = seq.items.length - 1; i >= 0; i--) {
@@ -192,16 +225,16 @@ function writeClientKeys(doc: YamlDocument, keys: string[]): void {
     if (isScalar(item) && item.anchor && !finalAnchorIndex.has(item.anchor)) {
       finalAnchorIndex.set(item.anchor, i);
     }
-    if (!isScalar(item) || typeof item.value !== 'string') continue;
-    if (item.tag && item.tag !== 'tag:yaml.org,2002:str') continue;
-    const bucket = indices.get(item.value);
+    const key = clientKeyOfNode(item);
+    if (key === undefined) continue;
+    const bucket = indices.get(key);
     if (bucket) bucket.push(i);
-    else indices.set(item.value, [i]);
+    else indices.set(key, [i]);
   }
-  const matches = keys.map((key) => indices.get(key)?.pop());
+  const matches = keys.map(({ key }) => indices.get(key)?.pop());
   const reserved = new Set(matches);
   const seenFinalAnchors = new Set<string>();
-  seq.items = keys.map((key, index) => {
+  seq.items = keys.map((entry, index) => {
     const match = matches[index];
     if (match !== undefined) {
       const item = seq.items[match];
@@ -214,19 +247,21 @@ function writeClientKeys(doc: YamlDocument, keys: string[]): void {
       }
       return item;
     }
+    const next = serializeClientApiKey(entry);
     const previous = seq.items[index];
     if (!reserved.has(index) && isScalar(previous) && !previous.anchor) {
       // A non-string tag or numeric format would be serialized with the new key.
       if (
+        typeof next !== 'string' ||
         typeof previous.value !== 'string' ||
         (previous.tag && previous.tag !== 'tag:yaml.org,2002:str')
       ) {
-        return preserveNodeComments(previous, doc.createNode(key));
+        return preserveNodeComments(previous, doc.createNode(next));
       }
-      previous.value = key;
+      previous.value = next;
       return previous;
     }
-    return doc.createNode(key);
+    return doc.createNode(next);
   });
 }
 
@@ -1667,7 +1702,6 @@ function getNextDirtyFields(
       'rmDisableControlPanel',
       'rmPanelRepo',
       'authDir',
-      'apiKeysText',
       'debug',
       'commercialMode',
       'loggingToFile',
@@ -1690,6 +1724,9 @@ function getNextDirtyFields(
     if (Object.prototype.hasOwnProperty.call(patch, field)) {
       updateDirty(field, areSensitiveReplacementsEqual(nextValues[field], baselineValues[field]));
     }
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'apiKeys')) {
+    updateDirty('apiKeys', areClientKeysEqual(nextValues.apiKeys, baselineValues.apiKeys));
   }
   if (Object.prototype.hasOwnProperty.call(patch, 'pluginStoreSources')) {
     updateDirty(
@@ -1902,7 +1939,7 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
         : '',
 
     authDir: typeof v8Oauth?.['auth-dir'] === 'string' ? v8Oauth?.['auth-dir'] : '',
-    apiKeysText: parseApiKeysText(asRecord(parsed.access)?.['api-keys']),
+    apiKeys: parseClientKeysFromYaml(asRecord(parsed.access)?.['api-keys']),
     pluginsEnabled: readConfigBoolean(plugins?.enabled, false),
     pluginStoreSources: parseStringList(plugins?.['store-sources']),
     pluginStoreAuth: parsePluginStoreAuthRules(plugins?.['store-auth']),
@@ -2232,13 +2269,7 @@ export function useVisualConfig() {
         }
 
         if (dirtyFields.has('authDir')) setStringInDoc(doc, ['oauth', 'auth-dir'], values.authDir);
-        if (dirtyFields.has('apiKeysText')) {
-          const apiKeys = values.apiKeysText
-            .split('\n')
-            .map((key) => key.trim())
-            .filter(Boolean);
-          writeClientKeys(doc, apiKeys);
-        }
+        if (dirtyFields.has('apiKeys')) writeClientKeys(doc, values.apiKeys);
 
         const pluginsDirty =
           dirtyFields.has('pluginsEnabled') ||
