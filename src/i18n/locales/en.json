@@ -120,7 +120,8 @@
     "plugins": "Plugins",
     "config_management": "Config Panel",
     "logs": "Logs Viewer",
-    "system_info": "Management Center Info"
+    "system_info": "Management Center Info",
+    "client_keys": "Client Keys"
   },
   "nav_groups": {
     "operate": "Operate",
@@ -140,7 +141,8 @@
     "plugins": "Install, update & configure",
     "logs": "Request tracing",
     "config_management": "Gateway configuration",
-    "system_info": "Runtime & diagnostics"
+    "system_info": "Runtime & diagnostics",
+    "client_keys": "Named access keys"
   },
   "dashboard": {
     "hero_verdict_good": "All systems steady",
@@ -2716,5 +2718,18 @@
     "remove_pattern": "Remove regex row {{row}}",
     "move_up": "Move regex row {{row}} up",
     "move_down": "Move regex row {{row}} down"
+  },
+  "client_keys": {
+    "description": "Name the keys clients use to reach this proxy. Names are saved to the server configuration and appear in usage records.",
+    "meta": "{{named}} of {{total}} named",
+    "unnamed": "Unnamed",
+    "name_label": "Name for key {{key}}",
+    "reveal": "Show key",
+    "hide": "Hide key",
+    "save_success": "Name saved",
+    "save_failed": "Could not save the name",
+    "load_failed": "Could not load client keys",
+    "empty_title": "No client keys",
+    "empty_desc": "Add keys in the Config Panel under access.api-keys."
   }
 }

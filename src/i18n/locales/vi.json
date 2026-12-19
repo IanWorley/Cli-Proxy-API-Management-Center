@@ -120,7 +120,8 @@
     "plugins": "Plugin",
     "config_management": "Bảng cấu hình",
     "logs": "Trình xem Log",
-    "system_info": "Thông tin Trung tâm Quản lý"
+    "system_info": "Thông tin Trung tâm Quản lý",
+    "client_keys": "Khóa máy khách"
   },
   "nav_groups": {
     "operate": "Vận hành",
@@ -140,7 +141,8 @@
     "plugins": "Cài đặt, cập nhật & cấu hình",
     "logs": "Truy vết yêu cầu",
     "config_management": "Cấu hình gateway",
-    "system_info": "Runtime & chẩn đoán"
+    "system_info": "Runtime & chẩn đoán",
+    "client_keys": "Khóa truy cập có tên"
   },
   "dashboard": {
     "hero_verdict_good": "Mọi hệ thống ổn định",
@@ -2716,5 +2718,18 @@
     "remove_pattern": "Xóa quy tắc regex dòng {{row}}",
     "move_up": "Chuyển quy tắc regex dòng {{row}} lên",
     "move_down": "Chuyển quy tắc regex dòng {{row}} xuống"
+  },
+  "client_keys": {
+    "description": "Đặt tên cho các khóa mà máy khách dùng để truy cập proxy này. Tên được lưu trong cấu hình máy chủ và hiển thị trong bản ghi sử dụng.",
+    "meta": "Đã đặt tên {{named}}/{{total}}",
+    "unnamed": "Chưa đặt tên",
+    "name_label": "Tên cho khóa {{key}}",
+    "reveal": "Hiện khóa",
+    "hide": "Ẩn khóa",
+    "save_success": "Đã lưu tên",
+    "save_failed": "Không thể lưu tên",
+    "load_failed": "Không thể tải khóa máy khách",
+    "empty_title": "Chưa có khóa máy khách",
+    "empty_desc": "Thêm khóa trong Bảng cấu hình tại access.api-keys."
   }
 }

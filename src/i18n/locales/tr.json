@@ -120,7 +120,8 @@
     "plugins": "Eklentiler",
     "config_management": "Yapılandırma Paneli",
     "logs": "Günlük Görüntüleyici",
-    "system_info": "Yönetim Merkezi Bilgisi"
+    "system_info": "Yönetim Merkezi Bilgisi",
+    "client_keys": "İstemci Anahtarları"
   },
   "nav_groups": {
     "operate": "İşlet",
@@ -140,7 +141,8 @@
     "plugins": "Kurulum, güncelleme ve yapılandırma",
     "logs": "İstek İzleme",
     "config_management": "Ağ Geçidi Yapılandırması",
-    "system_info": "Çalışma Zamanı ve Tanılama"
+    "system_info": "Çalışma Zamanı ve Tanılama",
+    "client_keys": "Adlandırılmış erişim anahtarları"
   },
   "dashboard": {
     "hero_verdict_good": "Tüm Sistemler Dengede",
@@ -2716,5 +2718,18 @@
     "remove_pattern": "{{row}}. regex satırını sil",
     "move_up": "{{row}}. regex satırını yukarı taşı",
     "move_down": "{{row}}. regex satırını aşağı taşı"
+  },
+  "client_keys": {
+    "description": "İstemcilerin bu proxy'ye erişmek için kullandığı anahtarlara ad verin. Adlar sunucu yapılandırmasına kaydedilir ve kullanım kayıtlarında görünür.",
+    "meta": "{{total}} anahtardan {{named}} tanesi adlandırıldı",
+    "unnamed": "Adsız",
+    "name_label": "{{key}} anahtarının adı",
+    "reveal": "Anahtarı göster",
+    "hide": "Anahtarı gizle",
+    "save_success": "Ad kaydedildi",
+    "save_failed": "Ad kaydedilemedi",
+    "load_failed": "İstemci anahtarları yüklenemedi",
+    "empty_title": "İstemci anahtarı yok",
+    "empty_desc": "Anahtarları Yapılandırma Panelinde access.api-keys altına ekleyin."
   }
 }

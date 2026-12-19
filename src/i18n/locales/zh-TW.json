@@ -120,7 +120,8 @@
     "plugins": "插件",
     "config_management": "設定面板",
     "logs": "記錄",
-    "system_info": "系統資訊"
+    "system_info": "系統資訊",
+    "client_keys": "用戶端金鑰"
   },
   "nav_groups": {
     "operate": "運行",
@@ -140,7 +141,8 @@
     "plugins": "安裝、更新與設定",
     "logs": "請求追蹤與排查",
     "config_management": "閘道基礎設定",
-    "system_info": "運行與診斷資訊"
+    "system_info": "運行與診斷資訊",
+    "client_keys": "命名存取金鑰"
   },
   "dashboard": {
     "hero_verdict_good": "運行平穩",
@@ -2707,5 +2709,18 @@
     "remove_pattern": "刪除第 {{row}} 列正規規則",
     "move_up": "上移第 {{row}} 列正規規則",
     "move_down": "下移第 {{row}} 列正規規則"
+  },
+  "client_keys": {
+    "description": "為用戶端存取此代理所用的金鑰命名。名稱會儲存在伺服器設定中，並顯示在使用記錄裡。",
+    "meta": "已命名 {{named}} / {{total}}",
+    "unnamed": "未命名",
+    "name_label": "金鑰 {{key}} 的名稱",
+    "reveal": "顯示金鑰",
+    "hide": "隱藏金鑰",
+    "save_success": "名稱已儲存",
+    "save_failed": "無法儲存名稱",
+    "load_failed": "無法載入用戶端金鑰",
+    "empty_title": "尚無用戶端金鑰",
+    "empty_desc": "請在設定面板的 access.api-keys 中新增金鑰。"
   }
 }

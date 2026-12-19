@@ -120,7 +120,8 @@
     "plugins": "플러그인",
     "config_management": "설정 패널",
     "logs": "로그 뷰어",
-    "system_info": "관리 센터 정보"
+    "system_info": "관리 센터 정보",
+    "client_keys": "클라이언트 키"
   },
   "nav_groups": {
     "operate": "운영",
@@ -140,7 +141,8 @@
     "plugins": "설치, 업데이트 및 설정",
     "logs": "요청 추적",
     "config_management": "게이트웨이 설정",
-    "system_info": "런타임 및 진단"
+    "system_info": "런타임 및 진단",
+    "client_keys": "이름 있는 액세스 키"
   },
   "dashboard": {
     "hero_verdict_good": "모든 시스템 정상",
@@ -2716,5 +2718,18 @@
     "remove_pattern": "{{row}}행 정규식 규칙 삭제",
     "move_up": "{{row}}행 정규식 규칙 위로 이동",
     "move_down": "{{row}}행 정규식 규칙 아래로 이동"
+  },
+  "client_keys": {
+    "description": "클라이언트가 이 프록시에 접속할 때 쓰는 키에 이름을 지정하세요. 이름은 서버 구성에 저장되며 사용 기록에 표시됩니다.",
+    "meta": "{{total}}개 중 {{named}}개 이름 지정됨",
+    "unnamed": "이름 없음",
+    "name_label": "키 {{key}}의 이름",
+    "reveal": "키 표시",
+    "hide": "키 숨기기",
+    "save_success": "이름이 저장되었습니다",
+    "save_failed": "이름을 저장할 수 없습니다",
+    "load_failed": "클라이언트 키를 불러올 수 없습니다",
+    "empty_title": "클라이언트 키 없음",
+    "empty_desc": "구성 패널의 access.api-keys에서 키를 추가하세요."
   }
 }
