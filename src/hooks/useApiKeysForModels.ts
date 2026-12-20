@@ -7,6 +7,6 @@ export function useApiKeyForModels() {
   const configured = useConfigStore((state) => state.config?.apiKeys);
   return useCallback(async () => {
     const keys = configured ?? (await apiKeysApi.list());
-    return keys.find((key) => key.trim())?.trim();
+    return keys.find(({ key }) => key.trim())?.key.trim();
   }, [configured]);
 }

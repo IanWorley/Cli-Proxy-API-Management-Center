@@ -9,6 +9,15 @@ export interface QuotaExceededConfig {
   antigravityCredits?: boolean;
 }
 
+/** One `access.api-keys` entry on the wire: a bare key, or a key with a name. */
+export type ClientApiKeyEntry = string | { key: string; name?: string };
+
+/** A client access key; an empty name means the key is unnamed. */
+export interface ClientApiKey {
+  key: string;
+  name: string;
+}
+
 export interface Config {
   serverId?: string;
   providerGroups?: Record<string, unknown>;
@@ -24,7 +33,7 @@ export interface Config {
   wsAuth?: boolean;
   forceModelPrefix?: boolean;
   routingStrategy?: string;
-  apiKeys?: string[];
+  apiKeys?: ClientApiKey[];
   geminiApiKeys?: GeminiKeyConfig[];
   interactionsApiKeys?: GeminiKeyConfig[];
   codexApiKeys?: ProviderKeyConfig[];

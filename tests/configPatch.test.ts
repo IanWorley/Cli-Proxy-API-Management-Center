@@ -5,7 +5,7 @@ import {
   hasConfigPatchChanges,
 } from '../src/services/api/configPatch';
 import { apiClient } from '../src/services/api/client';
-import { runVisualConfig } from './helpers/visualConfig';
+import { plainKeys, runVisualConfig } from './helpers/visualConfig';
 
 describe('buildConfigPatch', () => {
   test('real visual edits never upload untouched unknown configuration', () => {
@@ -37,7 +37,9 @@ describe('buildConfigPatch', () => {
 
   test('editing client keys replaces only the key list, not the access section', () => {
     const before = 'access: {api-keys: [fixture-old], future-setting: keep}\n';
-    const visual = runVisualConfig(before, [{ apiKeysText: 'fixture-new\nfixture-second' }]);
+    const visual = runVisualConfig(before, [
+      { apiKeys: plainKeys(['fixture-new', 'fixture-second']) },
+    ]);
     expect(buildConfigPatch(before, visual.applyVisualChangesToYaml(before))).toEqual({
       patch: { access: { 'api-keys': ['fixture-new', 'fixture-second'] } },
       deletions: [],

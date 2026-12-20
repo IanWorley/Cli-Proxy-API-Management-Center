@@ -33,7 +33,10 @@ describe('v8 management API contracts', () => {
   test('client keys read direct lists and replace whole lists for update/delete', async () => {
     const get = mock('get', ['first', 'second']);
     const put = mock('put');
-    expect(await apiKeysApi.list()).toEqual(['first', 'second']);
+    expect(await apiKeysApi.list()).toEqual([
+      { key: 'first', name: '' },
+      { key: 'second', name: '' },
+    ]);
     expect(get).toHaveBeenCalledWith('/config/access/api-keys');
     await apiKeysApi.update(1, 'updated');
     expect(put).toHaveBeenLastCalledWith('/config/access/api-keys', ['first', 'updated']);
@@ -69,6 +72,7 @@ describe('v8 management API contracts', () => {
       for (const operation of [
         () => apiKeysApi.update(0, 'new'),
         () => apiKeysApi.delete(0),
+        () => apiKeysApi.rename('old-fixture', 'renamed'),
         () => pluginsApi.patchConfig('example', { custom: 'new' }),
         () => authFilesApi.saveOauthExcludedModels('codex', ['blocked']),
         () => authFilesApi.deleteOauthModelAlias('codex'),

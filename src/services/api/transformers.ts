@@ -12,6 +12,7 @@ import type { ProviderRuntimePolicy } from '@/types/provider';
 import { buildHeaderObject } from '@/utils/headers';
 import { isRecord } from '@/utils/helpers';
 import { readCredentialWeight } from '@/utils/credentialWeight';
+import { parseClientApiKeys } from './apiKeys';
 import { normalizeConnectionPool } from './connectionPool';
 import { normalizeErrorRule } from './errorRules';
 import { normalizeModelOptions, normalizeModelThinking } from './providerModels';
@@ -406,9 +407,7 @@ export const normalizeConfigResponse = (raw: unknown): Config => {
   const strategy = at('routing.strategy');
   if (typeof strategy === 'string') config.routingStrategy = strategy;
   const keys = at('access.api-keys');
-  config.apiKeys = Array.isArray(keys)
-    ? keys.filter((key): key is string => typeof key === 'string')
-    : [];
+  config.apiKeys = keys === undefined ? [] : parseClientApiKeys(keys);
   config.quotaExceeded = {
     antigravityCredits:
       normalizeBoolean(at('oauth.providers.antigravity.antigravity-credits')) ?? false,

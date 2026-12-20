@@ -120,7 +120,8 @@
     "plugins": "插件",
     "config_management": "配置面板",
     "logs": "日志",
-    "system_info": "系统信息"
+    "system_info": "系统信息",
+    "client_keys": "客户端密钥"
   },
   "nav_groups": {
     "operate": "运行",
@@ -140,7 +141,8 @@
     "plugins": "安装、更新与配置",
     "logs": "请求追踪与排查",
     "config_management": "网关基础配置",
-    "system_info": "运行与诊断信息"
+    "system_info": "运行与诊断信息",
+    "client_keys": "命名访问密钥"
   },
   "dashboard": {
     "hero_verdict_good": "运行平稳",
@@ -1570,6 +1572,7 @@
         "name_placeholder": "例如：小明的笔记本",
         "name_hint": "名称立即保存在当前浏览器中，按服务器隔离，不写入服务器配置。清空此字段可移除名称。",
         "name_save_error": "无法将名称保存到浏览器存储，请检查浏览器存储设置。",
+        "local_name": "当前浏览器：{{name}}",
         "input_hint": "保存配置后生效。上游提供商密钥独立管理，不受此处修改影响。",
         "error_empty": "请输入 API 密钥",
         "error_invalid": "API 密钥包含无效字符",
@@ -2707,5 +2710,18 @@
     "remove_pattern": "删除第 {{row}} 行正则规则",
     "move_up": "上移第 {{row}} 行正则规则",
     "move_down": "下移第 {{row}} 行正则规则"
+  },
+  "client_keys": {
+    "description": "为客户端访问此代理所用的密钥命名。名称保存在服务器配置中，并显示在使用记录里。",
+    "meta": "已命名 {{named}} / {{total}}",
+    "unnamed": "未命名",
+    "name_label": "密钥 {{key}} 的名称",
+    "reveal": "显示密钥",
+    "hide": "隐藏密钥",
+    "save_success": "名称已保存",
+    "save_failed": "无法保存名称",
+    "load_failed": "无法加载客户端密钥",
+    "empty_title": "暂无客户端密钥",
+    "empty_desc": "请在配置面板的 access.api-keys 中添加密钥。"
   }
 }

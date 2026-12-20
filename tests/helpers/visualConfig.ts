@@ -1,7 +1,10 @@
 import { createElement, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useVisualConfig } from '../../src/hooks/useVisualConfig';
+import type { ClientApiKey } from '../../src/types/config';
 import type { VisualConfigValues } from '../../src/types/visualConfig';
+
+export const plainKeys = (keys: string[]): ClientApiKey[] => keys.map((key) => ({ key, name: '' }));
 
 /** Exercise the real reducer/codec without a browser or management connection. */
 export function runVisualConfig(yaml?: string, patches: Partial<VisualConfigValues>[] = []) {
