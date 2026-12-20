@@ -2738,6 +2738,7 @@
     "filter_errors_only": "僅錯誤",
     "apply_filters": "套用",
     "load_older": "載入更早記錄",
+    "window_since": "自 {{since}} 起 ·",
     "load_failed": "無法載入追蹤",
     "disabled_title": "代理追蹤未開啟",
     "disabled_desc": "請在代理設定中啟用 observability.traces.file 或 observability.traces.postgres，然後重新啟動代理。",

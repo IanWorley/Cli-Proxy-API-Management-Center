@@ -4,13 +4,13 @@ import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { apiClient } from '@/services/api/client';
 import { isTracesDisabledError } from '@/services/api/traces';
 import { useAuthStore, useNotificationStore } from '@/stores';
-import type { TraceFilters, TracePage, TraceTimestamp } from '@/types/traces';
+import type { TraceCursor, TraceFilters, TracePage } from '@/types/traces';
 import { getErrorMessage } from '@/utils/helpers';
 import { createTraceLoader, type TraceLoader } from './traceLoader';
 
 export type TracePageFetcher<T> = (
   filters: TraceFilters,
-  before: TraceTimestamp | null
+  cursor: TraceCursor | null
 ) => Promise<TracePage<T>>;
 
 export type TraceListState<T> =
@@ -65,9 +65,9 @@ export function useTracePages<T>(fetchPage: TracePageFetcher<T>, filters: TraceF
   const loadOlder = async () => {
     const loader = loaderRef.current;
     if (!loader || state.status !== 'ready' || state.loadingOlder || !state.page.nextBefore) return;
-    const before = state.page.nextBefore;
+    const cursor: TraceCursor = { before: state.page.nextBefore, since: state.page.since };
     setState({ ...state, loadingOlder: true });
-    const result = await loader.load(() => fetchPage(filters, before));
+    const result = await loader.load(() => fetchPage(filters, cursor));
     if (result.status === 'obsolete') return;
     if (result.status === 'failed') {
       // Keep the rows already shown; the failure is reported without replacing them.
@@ -81,7 +81,11 @@ export function useTracePages<T>(fetchPage: TracePageFetcher<T>, filters: TraceF
       current.status === 'ready'
         ? {
             status: 'ready',
-            page: { ...result.value, items: [...current.page.items, ...result.value.items] },
+            page: {
+              ...result.value,
+              since: current.page.since,
+              items: [...current.page.items, ...result.value.items],
+            },
             loadingOlder: false,
           }
         : current

@@ -2747,6 +2747,7 @@
     "filter_errors_only": "Errors only",
     "apply_filters": "Apply",
     "load_older": "Load older",
+    "window_since": "Since {{since}} ·",
     "load_failed": "Could not load traces",
     "disabled_title": "Agent traces are off",
     "disabled_desc": "Enable observability.traces.file or observability.traces.postgres in the proxy config, then restart the proxy.",

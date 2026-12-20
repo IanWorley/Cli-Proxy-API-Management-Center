@@ -2747,6 +2747,7 @@
     "filter_errors_only": "Yalnızca hatalar",
     "apply_filters": "Uygula",
     "load_older": "Daha eskileri yükle",
+    "window_since": "{{since}} itibarıyla ·",
     "load_failed": "İzler yüklenemedi",
     "disabled_title": "Ajan izleri kapalı",
     "disabled_desc": "Proxy yapılandırmasında observability.traces.file veya observability.traces.postgres ayarını etkinleştirin, ardından proxy'yi yeniden başlatın.",

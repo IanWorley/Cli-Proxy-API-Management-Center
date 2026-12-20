@@ -2767,6 +2767,7 @@
     "filter_errors_only": "Только ошибки",
     "apply_filters": "Применить",
     "load_older": "Загрузить более ранние",
+    "window_since": "С {{since}} ·",
     "load_failed": "Не удалось загрузить трассировки",
     "disabled_title": "Трассировка агентов выключена",
     "disabled_desc": "Включите observability.traces.file или observability.traces.postgres в конфигурации прокси и перезапустите прокси.",

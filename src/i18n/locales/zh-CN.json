@@ -2738,6 +2738,7 @@
     "filter_errors_only": "仅错误",
     "apply_filters": "应用",
     "load_older": "加载更早记录",
+    "window_since": "自 {{since}} 起 ·",
     "load_failed": "无法加载追踪",
     "disabled_title": "智能体追踪未开启",
     "disabled_desc": "请在代理配置中启用 observability.traces.file 或 observability.traces.postgres，然后重启代理。",

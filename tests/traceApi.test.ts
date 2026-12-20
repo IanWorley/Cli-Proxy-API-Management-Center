@@ -135,17 +135,41 @@ describe('trace response parsing', () => {
   });
 });
 
+describe('trace window', () => {
+  const page = (extra: Record<string, unknown>) =>
+    parseTracePage(
+      { items: [], next_before: '', source: 'file', ...extra },
+      parseTraceSessionSummary
+    );
+
+  test('keeps the window start the server echoes', () => {
+    expect(page({ since: '2026-12-19T02:46:14.799473Z' }).since).toBe(
+      '2026-12-19T02:46:14.799473Z'
+    );
+  });
+
+  test('accepts a server that sends no window', () => {
+    expect(page({}).since).toBeNull();
+  });
+
+  test('rejects a window start that is not a time', () => {
+    expect(() => page({ since: 'yesterday' })).toThrow('response.since');
+  });
+});
+
 describe('trace filters', () => {
   test('sends only the filters that are set', () => {
     const query = buildTraceQuery(
       { keyName: ' laptop-claude-code ', sessionId: SESSION_ID, errorsOnly: true },
-      '2026-12-20T02:46:14.799473Z'
+      { before: '2026-12-20T02:46:14.799473Z', since: '2026-12-19T02:46:14.799473Z' }
     );
     expect(Object.fromEntries(query)).toEqual({
       key_name: 'laptop-claude-code',
       session_id: SESSION_ID,
       errors: 'true',
       before: '2026-12-20T02:46:14.799473Z',
+      // An older page reuses the first page's window, so paging never moves its start.
+      since: '2026-12-19T02:46:14.799473Z',
     });
 
     expect(

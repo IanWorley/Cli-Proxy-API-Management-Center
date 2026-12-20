@@ -2747,6 +2747,7 @@
     "filter_errors_only": "오류만",
     "apply_filters": "적용",
     "load_older": "이전 항목 불러오기",
+    "window_since": "{{since}} 이후 ·",
     "load_failed": "트레이스를 불러오지 못했습니다",
     "disabled_title": "에이전트 트레이스가 꺼져 있습니다",
     "disabled_desc": "프록시 설정에서 observability.traces.file 또는 observability.traces.postgres를 활성화한 뒤 프록시를 다시 시작하세요.",

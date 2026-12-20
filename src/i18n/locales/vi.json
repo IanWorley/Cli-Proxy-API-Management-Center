@@ -2747,6 +2747,7 @@
     "filter_errors_only": "Chỉ lỗi",
     "apply_filters": "Áp dụng",
     "load_older": "Tải cũ hơn",
+    "window_since": "Từ {{since}} ·",
     "load_failed": "Không thể tải dấu vết",
     "disabled_title": "Dấu vết agent đang tắt",
     "disabled_desc": "Bật observability.traces.file hoặc observability.traces.postgres trong cấu hình proxy, sau đó khởi động lại proxy.",

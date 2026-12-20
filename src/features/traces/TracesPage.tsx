@@ -8,6 +8,7 @@ import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { tracesApi } from '@/services/api/traces';
 import { useConfigStore } from '@/stores';
 import type { TraceFilters } from '@/types/traces';
+import { formatDateTimeValue } from '@/utils/format';
 import { getErrorMessage } from '@/utils/helpers';
 import { RequestsTable, SessionsTable, ToolCallsTable } from './TraceTables';
 import { useTracePages, type TracePageFetcher } from './useTracePages';
@@ -81,8 +82,9 @@ interface TraceListProps<T> {
 }
 
 function TraceList<T>({ fetchPage, filters, children }: TraceListProps<T>) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { state, loadOlder } = useTracePages(fetchPage, filters);
+  const locale = i18n.language;
 
   switch (state.status) {
     case 'disconnected':
@@ -106,7 +108,7 @@ function TraceList<T>({ fetchPage, filters, children }: TraceListProps<T>) {
         />
       );
     case 'ready': {
-      const { items, nextBefore, source } = state.page;
+      const { items, nextBefore, since, source } = state.page;
       return (
         <>
           {items.length === 0 ? (
@@ -115,7 +117,10 @@ function TraceList<T>({ fetchPage, filters, children }: TraceListProps<T>) {
             children(items)
           )}
           <div className={styles.footer}>
-            <span className={styles.source}>{t('traces.source', { source })}</span>
+            <span className={styles.source}>
+              {since && t('traces.window_since', { since: formatDateTimeValue(since, locale) })}{' '}
+              {t('traces.source', { source })}
+            </span>
             {nextBefore && (
               <Button
                 variant="secondary"

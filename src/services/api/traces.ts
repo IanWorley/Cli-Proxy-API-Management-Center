@@ -1,5 +1,6 @@
 /** Read-only agent trace endpoints. Responses are parsed strictly into `@/types/traces`. */
 import type {
+  TraceCursor,
   TraceFilters,
   TracePage,
   TraceRequest,
@@ -170,19 +171,24 @@ export function parseTracePage<T>(
   return {
     items: readList(fields, 'items', path, parseItem),
     nextBefore,
+    since: fields.since === undefined ? null : readTime(fields, 'since', path),
     source: readOneOf(fields, 'source', path, TRACE_SOURCES),
   };
 }
 
 /** Query parameters for one page; empty filters are left out so the server applies none. */
-export function buildTraceQuery(filters: TraceFilters, before: TraceTimestamp | null) {
+export function buildTraceQuery(filters: TraceFilters, cursor: TraceCursor | null) {
   const params = new URLSearchParams();
   const keyName = filters.keyName.trim();
   const sessionId = filters.sessionId.trim();
   if (keyName) params.set('key_name', keyName);
   if (sessionId) params.set('session_id', sessionId);
   if (filters.errorsOnly) params.set('errors', 'true');
-  if (before) params.set('before', before);
+  if (cursor) {
+    params.set('before', cursor.before);
+    // Resending the first page's window keeps its start fixed while paging.
+    if (cursor.since) params.set('since', cursor.since);
+  }
   return params;
 }
 
@@ -197,9 +203,9 @@ export function isTracesDisabledError(error: unknown): boolean {
 
 const fetchPage =
   <T>(endpoint: string, parseItem: (raw: unknown, path: string) => T) =>
-  async (filters: TraceFilters, before: TraceTimestamp | null): Promise<TracePage<T>> => {
+  async (filters: TraceFilters, cursor: TraceCursor | null): Promise<TracePage<T>> => {
     const raw = await apiClient.get<unknown>(`${TRACES_PATH}/${endpoint}`, {
-      params: buildTraceQuery(filters, before),
+      params: buildTraceQuery(filters, cursor),
     });
     return parseTracePage(raw, parseItem);
   };

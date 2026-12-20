@@ -75,7 +75,15 @@ export interface TracePage<T> {
   items: T[];
   /** Cursor for the next older page; null on the last page. */
   nextBefore: TraceTimestamp | null;
+  /** Start of the time window the server read; null from a server that predates windows. */
+  since: TraceTimestamp | null;
   source: TraceSource;
+}
+
+/** Where an older page starts: below the last row, inside the first page's window. */
+export interface TraceCursor {
+  before: TraceTimestamp;
+  since: TraceTimestamp | null;
 }
 
 export interface TraceFilters {
