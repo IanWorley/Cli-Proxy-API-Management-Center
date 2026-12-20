@@ -36,6 +36,7 @@ import {
   IconSidebarSystem,
   IconChevronDown,
   IconKey,
+  IconSatellite,
 } from '@/components/ui/icons';
 import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
 import {
@@ -70,6 +71,7 @@ const sidebarIcons: Record<string, ReactNode> = {
   quota: <IconSidebarQuota size={18} />,
   routing: <IconSidebarRouting size={18} />,
   clientKeys: <IconKey size={18} />,
+  traces: <IconSatellite size={18} />,
   plugins: <IconSidebarPlugins size={18} />,
   config: <IconSidebarConfig size={18} />,
   logs: <IconSidebarLogs size={18} />,
@@ -704,6 +706,12 @@ export function MainLayout() {
           labelKey: 'nav.client_keys',
           metaKey: 'nav_meta.client_keys',
           icon: sidebarIcons.clientKeys,
+        },
+        {
+          path: '/traces',
+          labelKey: 'nav.traces',
+          metaKey: 'nav_meta.traces',
+          icon: sidebarIcons.traces,
         },
         ...(supportsPlugin
           ? [
