@@ -1579,6 +1579,7 @@
         "name_placeholder": "Örnek: Alice'in Dizüstü Bilgisayarı",
         "name_hint": "Yalnızca Bu Tarayıcıda, Her Sunucu için Ayrı Olarak Hemen Kaydedilir. Sunucu Yapılandırmasına Dahil Değildir. Adı Kaldırmak için Bu Alanı Temizle.",
         "name_save_error": "Ad Tarayıcı Deposuna Kaydedilemedi. Tarayıcı Depolama Ayarlarını Kontrol Et.",
+        "local_name": "Bu Tarayıcıda: {{name}}",
         "input_hint": "Değişiklikler Yapılandırma Kaydedildikten Sonra Geçerli Olur. Yukarı Akış Sağlayıcı Anahtarları Ayrı Yönetilir.",
         "error_empty": "Lütfen Bir API Anahtarı Gir",
         "error_invalid": "API Anahtarı Geçersiz Karakterler İçeriyor",

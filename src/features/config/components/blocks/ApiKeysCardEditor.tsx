@@ -154,10 +154,17 @@ function ScopedApiKeysCardEditor({
             <li key={renderApiKeyIds[index] ?? `${key}-${index}`} className={styles.apiKeyRow}>
               <span className={styles.apiKeyIndex}>#{index + 1}</span>
               <span className={styles.apiKeyMeta}>
+                {/* The server name is authoritative; a nickname kept in this browser can be stale. */}
                 <span className={styles.apiKeyName}>
-                  {names[nameFingerprints[index]] ??
-                    (name || t('config_management.visual.api_keys.input_label'))}
+                  {name || t('config_management.visual.api_keys.input_label')}
                 </span>
+                {names[nameFingerprints[index]] && (
+                  <span className={styles.apiKeyValue}>
+                    {t('config_management.visual.api_keys.local_name', {
+                      name: names[nameFingerprints[index]],
+                    })}
+                  </span>
+                )}
                 <span className={styles.apiKeyValue}>{maskApiKey(String(key || ''))}</span>
               </span>
               <span className={styles.apiKeyActions}>
