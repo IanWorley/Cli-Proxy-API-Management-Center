@@ -16,7 +16,7 @@ import { apiClient } from './client';
 const TRACES_PATH = '/observability/traces';
 const HTTP_NOT_FOUND = 404;
 /** The server names this config section only when traces are disabled, not for an unknown route. */
-export const TRACES_CONFIG_SECTION = 'observability.traces';
+const TRACES_CONFIG_SECTION = 'observability.traces';
 
 /** A trace response that does not match the server contract. */
 export class TraceFormatError extends Error {

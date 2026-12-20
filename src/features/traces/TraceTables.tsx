@@ -23,7 +23,7 @@ import styles from './TracesPage.module.scss';
 const EMPTY_VALUE = '—';
 const ICON_SIZE = 14;
 
-/** Shows an empty server value as a dash so blank cells are not mistaken for missing data. */
+/** Empty server strings render as a dash rather than a blank cell. */
 const orDash = (value: string) => value || EMPTY_VALUE;
 
 function useTraceFormat() {
@@ -56,7 +56,7 @@ function Badge({ tone, children }: { tone: 'error' | 'warning' | 'success'; chil
 }
 
 /** Arguments can be whole file contents, so they start collapsed; truncation shows while closed. */
-export function ToolArguments({ text, truncated }: { text: string; truncated: boolean }) {
+function ToolArguments({ text, truncated }: { text: string; truncated: boolean }) {
   const { t } = useTranslation();
   if (!text) return <span className={styles.muted}>{EMPTY_VALUE}</span>;
   return (
