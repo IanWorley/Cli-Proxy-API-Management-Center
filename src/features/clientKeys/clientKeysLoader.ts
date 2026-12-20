@@ -11,8 +11,8 @@ export type ClientKeysLoaderDeps = {
 };
 
 /**
- * Only the newest load, still on the connection it started on, may publish. The API client
- * suppresses stale response events but still returns data, so callers must not trust it blindly.
+ * Only the newest load, still on the connection it started on, may publish: the API client
+ * still returns data from a replaced connection.
  */
 export function createClientKeysLoader(deps: ClientKeysLoaderDeps) {
   let latestId = 0;
