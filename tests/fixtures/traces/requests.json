@@ -1,0 +1,66 @@
+{
+    "items": [
+        {
+            "request_id": "774f62d4-338b-414f-ae56-15a267a59cf7",
+            "session_id": "31c005ed-3eeb-47c1-a368-61a59e6453ac",
+            "parent_session_id": "",
+            "key_name": "laptop-claude-code",
+            "client_app": "trace-pr5-driver",
+            "client_protocol": "openai-chat",
+            "requested_model": "gpt-6-luna",
+            "served_model": "gpt-6-luna",
+            "provider": "openai-compatible-live-upstream",
+            "status_code": 200,
+            "failed": false,
+            "input_tokens": 83,
+            "output_tokens": 11,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "latency_ms": 860,
+            "ttft_ms": 714,
+            "started_at": "2026-12-20T02:45:46.303635Z",
+            "tool_calls": [
+                {
+                    "kind": "result",
+                    "call_id": "call_5c79c08761d74a13933cabdb220eba3c",
+                    "name": "",
+                    "arguments": "",
+                    "truncated": false,
+                    "is_error": false
+                }
+            ]
+        },
+        {
+            "request_id": "176532a0-ce7e-434e-a69f-9eb6751fdec0",
+            "session_id": "31c005ed-3eeb-47c1-a368-61a59e6453ac",
+            "parent_session_id": "",
+            "key_name": "laptop-claude-code",
+            "client_app": "trace-pr5-driver",
+            "client_protocol": "openai-chat",
+            "requested_model": "gpt-6-luna",
+            "served_model": "gpt-6-luna",
+            "provider": "openai-compatible-live-upstream",
+            "status_code": 200,
+            "failed": false,
+            "input_tokens": 48,
+            "output_tokens": 18,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "latency_ms": 1469,
+            "ttft_ms": 1345,
+            "started_at": "2026-12-20T02:45:44.833017Z",
+            "tool_calls": [
+                {
+                    "kind": "call",
+                    "call_id": "call_5c79c08761d74a13933cabdb220eba3c",
+                    "name": "get_weather",
+                    "arguments": "{\"city\":\"Paris\"}",
+                    "truncated": false,
+                    "is_error": false
+                }
+            ]
+        }
+    ],
+    "next_before": "",
+    "source": "file"
+}

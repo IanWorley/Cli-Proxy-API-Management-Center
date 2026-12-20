@@ -1,0 +1,34 @@
+{
+    "items": [
+        {
+            "session_id": "fbeec593-1df6-4cd5-9a0f-c12fe93fc132",
+            "key_names": [
+                "laptop-claude-code"
+            ],
+            "client_apps": [
+                "trace-pr5-driver"
+            ],
+            "first_started_at": "2026-12-20T02:46:14.799473Z",
+            "last_started_at": "2026-12-20T02:46:14.799473Z",
+            "request_count": 1,
+            "error_count": 1,
+            "tool_call_count": 0
+        },
+        {
+            "session_id": "31c005ed-3eeb-47c1-a368-61a59e6453ac",
+            "key_names": [
+                "laptop-claude-code"
+            ],
+            "client_apps": [
+                "trace-pr5-driver"
+            ],
+            "first_started_at": "2026-12-20T02:45:44.833017Z",
+            "last_started_at": "2026-12-20T02:45:46.303635Z",
+            "request_count": 2,
+            "error_count": 0,
+            "tool_call_count": 1
+        }
+    ],
+    "next_before": "",
+    "source": "postgres"
+}
