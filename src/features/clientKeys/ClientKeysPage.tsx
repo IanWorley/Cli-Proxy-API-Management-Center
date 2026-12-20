@@ -10,7 +10,7 @@ import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
 import type { ClientApiKey } from '@/types/config';
 import { maskApiKey } from '@/utils/format';
 import { getErrorMessage } from '@/utils/helpers';
-import { createClientKeysLoader } from './clientKeysLoader';
+import { createClientKeysLoader, type ClientKeysLoader } from './clientKeysLoader';
 import styles from './ClientKeysPage.module.scss';
 
 const ICON_SIZE = 16;
@@ -75,16 +75,21 @@ export function ClientKeysPage() {
   const showNotification = useNotificationStore((state) => state.showNotification);
   const [keys, setKeys] = useState<ClientApiKey[] | null>(null);
   const [error, setError] = useState('');
-  const [loader] = useState(() =>
-    createClientKeysLoader({
+  const [loader, setLoader] = useState<ClientKeysLoader | null>(null);
+
+  // One loader per mount: disposing is final, and StrictMode remounts in development,
+  // so the remount needs a fresh loader rather than the disposed one.
+  useEffect(() => {
+    const mounted = createClientKeysLoader({
       list: apiKeysApi.list,
       getConnectionRevision: () => apiClient.getConnectionRevision(),
-    })
-  );
-
-  useEffect(() => () => loader.dispose(), [loader]);
+    });
+    setLoader(mounted);
+    return () => mounted.dispose();
+  }, []);
 
   const load = useCallback(async () => {
+    if (!loader) return;
     if (!connected) {
       setError(t('notification.connection_required'));
       return;
@@ -108,6 +113,7 @@ export function ClientKeysPage() {
 
   // Never rejects: failures become a notification, so rows need no error handling.
   const save = async (key: string, name: string) => {
+    if (!loader) return;
     const result = await loader.mutate(() => apiKeysApi.rename(key, name));
     // A save that outlived its page or connection must not notify or reload into the new one.
     if (result.status === 'obsolete') return;

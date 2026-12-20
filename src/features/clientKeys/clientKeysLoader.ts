@@ -56,3 +56,5 @@ export function createClientKeysLoader(deps: ClientKeysLoaderDeps) {
     },
   };
 }
+
+export type ClientKeysLoader = ReturnType<typeof createClientKeysLoader>;
