@@ -1,0 +1,19 @@
+{
+    "items": [
+        {
+            "session_id": "31c005ed-3eeb-47c1-a368-61a59e6453ac",
+            "call_id": "call_5c79c08761d74a13933cabdb220eba3c",
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Paris\"}",
+            "truncated": false,
+            "call_request_id": "176532a0-ce7e-434e-a69f-9eb6751fdec0",
+            "call_started_at": "2026-12-20T02:45:44.833017Z",
+            "result_request_id": "774f62d4-338b-414f-ae56-15a267a59cf7",
+            "result_started_at": "2026-12-20T02:45:46.303635Z",
+            "is_error": false,
+            "matched": true
+        }
+    ],
+    "next_before": "",
+    "source": "file"
+}
