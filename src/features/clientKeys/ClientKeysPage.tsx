@@ -108,11 +108,13 @@ export function ClientKeysPage() {
 
   // Never rejects: failures become a notification, so rows need no error handling.
   const save = async (key: string, name: string) => {
-    try {
-      await apiKeysApi.rename(key, name);
+    const result = await loader.mutate(() => apiKeysApi.rename(key, name));
+    // A save that outlived its page or connection must not notify or reload into the new one.
+    if (result.status === 'obsolete') return;
+    if (result.status === 'failed') {
+      showNotification(getErrorMessage(result.error, t('client_keys.save_failed')), 'error');
+    } else {
       showNotification(t('client_keys.save_success'), 'success');
-    } catch (err: unknown) {
-      showNotification(getErrorMessage(err, t('client_keys.save_failed')), 'error');
     }
     // Reload either way so the list reflects what the server holds.
     await load();

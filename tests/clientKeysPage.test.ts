@@ -76,4 +76,28 @@ describe('client keys loader', () => {
     pending[2].resolve(KEYS);
     expect(await unmounted).toEqual({ status: 'obsolete' });
   });
+
+  test('drops a save that finishes after the connection changed or the page unmounted', async () => {
+    const { loader, pending, switchConnection } = harness();
+    let finishSave = () => {};
+    const pendingSave = () => new Promise<void>((resolve) => (finishSave = resolve));
+
+    const sameSession = loader.mutate(pendingSave);
+    finishSave();
+    expect(await sameSession).toEqual({ status: 'done' });
+
+    const afterSwitch = loader.mutate(pendingSave);
+    switchConnection();
+    finishSave();
+    expect(await afterSwitch).toEqual({ status: 'obsolete' });
+
+    const afterUnmount = loader.mutate(pendingSave);
+    loader.dispose();
+    finishSave();
+    expect(await afterUnmount).toEqual({ status: 'obsolete' });
+
+    // A reload requested after unmount never reaches the server or the store.
+    expect(await loader.load()).toEqual({ status: 'obsolete' });
+    expect(pending).toHaveLength(0);
+  });
 });
