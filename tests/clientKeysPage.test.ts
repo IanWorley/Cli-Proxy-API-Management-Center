@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import i18n from '../src/i18n/index';
 import { ClientKeyRow } from '../src/features/clientKeys/ClientKeysPage';
+import { createClientKeysLoader } from '../src/features/clientKeys/clientKeysLoader';
 import { maskApiKey } from '../src/utils/format';
 
 const SECRET = 'sk-fixture-client-secret';
@@ -27,5 +28,52 @@ describe('client key row', () => {
     expect(named).toContain('aria-label="Show key"');
 
     expect(renderRow('')).toContain('placeholder="Unnamed"');
+  });
+});
+
+describe('client keys loader', () => {
+  const KEYS = [{ key: 'fixture-key', name: 'laptop' }];
+
+  function harness() {
+    let revision = 1;
+    const pending: Array<{ resolve(keys: typeof KEYS): void; reject(error: Error): void }> = [];
+    const loader = createClientKeysLoader({
+      list: () => new Promise((resolve, reject) => pending.push({ resolve, reject })),
+      getConnectionRevision: () => revision,
+    });
+    return { loader, pending, switchConnection: () => revision++ };
+  }
+
+  test('publishes the keys of the newest load on the connection it started on', async () => {
+    const { loader, pending } = harness();
+    const load = loader.load();
+    pending[0].resolve(KEYS);
+    expect(await load).toEqual({ status: 'loaded', keys: KEYS });
+  });
+
+  test('ignores a response or failure that arrives after the connection changed', async () => {
+    const { loader, pending, switchConnection } = harness();
+    const succeeded = loader.load();
+    const failed = loader.load();
+    switchConnection();
+    pending[0].resolve(KEYS);
+    pending[1].reject(new Error('fixture failure'));
+    expect(await succeeded).toEqual({ status: 'obsolete' });
+    expect(await failed).toEqual({ status: 'obsolete' });
+  });
+
+  test('ignores responses after dispose and responses overtaken by a newer load', async () => {
+    const { loader, pending } = harness();
+    const older = loader.load();
+    const newer = loader.load();
+    pending[1].resolve(KEYS);
+    pending[0].resolve([]);
+    expect(await newer).toEqual({ status: 'loaded', keys: KEYS });
+    expect(await older).toEqual({ status: 'obsolete' });
+
+    const unmounted = loader.load();
+    loader.dispose();
+    pending[2].resolve(KEYS);
+    expect(await unmounted).toEqual({ status: 'obsolete' });
   });
 });

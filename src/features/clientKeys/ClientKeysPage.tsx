@@ -5,10 +5,12 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { IconEye, IconEyeOff } from '@/components/ui/icons';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { apiKeysApi } from '@/services/api/apiKeys';
+import { apiClient } from '@/services/api/client';
 import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
 import type { ClientApiKey } from '@/types/config';
 import { maskApiKey } from '@/utils/format';
 import { getErrorMessage } from '@/utils/helpers';
+import { createClientKeysLoader } from './clientKeysLoader';
 import styles from './ClientKeysPage.module.scss';
 
 const ICON_SIZE = 16;
@@ -73,6 +75,14 @@ export function ClientKeysPage() {
   const showNotification = useNotificationStore((state) => state.showNotification);
   const [keys, setKeys] = useState<ClientApiKey[] | null>(null);
   const [error, setError] = useState('');
+  const [loader] = useState(() =>
+    createClientKeysLoader({
+      list: apiKeysApi.list,
+      getConnectionRevision: () => apiClient.getConnectionRevision(),
+    })
+  );
+
+  useEffect(() => () => loader.dispose(), [loader]);
 
   const load = useCallback(async () => {
     if (!connected) {
@@ -80,14 +90,15 @@ export function ClientKeysPage() {
       return;
     }
     setError('');
-    try {
-      const nextKeys = await apiKeysApi.list();
-      setKeys(nextKeys);
-      updateConfigValue('api-keys', nextKeys);
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, t('client_keys.load_failed')));
+    const result = await loader.load();
+    if (result.status === 'obsolete') return;
+    if (result.status === 'failed') {
+      setError(getErrorMessage(result.error, t('client_keys.load_failed')));
+      return;
     }
-  }, [connected, t, updateConfigValue]);
+    setKeys(result.keys);
+    updateConfigValue('api-keys', result.keys);
+  }, [connected, loader, t, updateConfigValue]);
 
   useHeaderRefresh(load, connected);
 
