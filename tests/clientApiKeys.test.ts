@@ -81,3 +81,26 @@ describe('client API key saves never drop names', () => {
     await expect(apiKeysApi.rename('missing-fixture', 'x')).rejects.toBeInstanceOf(RangeError);
   });
 });
+
+describe('client API key saves are serialized', () => {
+  test('concurrent renames each read the list the previous rename wrote', async () => {
+    let stored: unknown[] = ['first-fixture', 'second-fixture'];
+    spies.push(spyOn(apiClient, 'get').mockImplementation(async () => stored as never));
+    spies.push(
+      spyOn(apiClient, 'put').mockImplementation(async (_path, body) => {
+        stored = body as unknown[];
+        return {} as never;
+      })
+    );
+
+    await Promise.all([
+      apiKeysApi.rename('first-fixture', 'First'),
+      apiKeysApi.rename('second-fixture', 'Second'),
+    ]);
+
+    expect(stored).toEqual([
+      { key: 'first-fixture', name: 'First' },
+      { key: 'second-fixture', name: 'Second' },
+    ]);
+  });
+});

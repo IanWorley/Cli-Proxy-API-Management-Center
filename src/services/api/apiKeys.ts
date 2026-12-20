@@ -46,6 +46,26 @@ const assertIndex = (keys: ClientApiKey[], index: number): void => {
   }
 };
 
+// Every mutation reads and then replaces the whole list, so the next one may read only after
+// the previous write lands; otherwise concurrent saves overwrite each other.
+let mutationTail: Promise<unknown> = Promise.resolve();
+const serializeMutation = <T>(mutation: () => Promise<T>): Promise<T> => {
+  const result = mutationTail.then(mutation);
+  mutationTail = result.catch(() => undefined);
+  return result;
+};
+
+/** The connection is captured at call time, so a mutation queued for one server never runs on another. */
+const mutateKeys = (edit: (keys: ClientApiKey[]) => void) => {
+  const assertConnection = guardConfigConnection();
+  return serializeMutation(async () => {
+    const keys = await apiKeysApi.list();
+    assertConnection();
+    edit(keys);
+    return apiKeysApi.replace(keys);
+  });
+};
+
 export const apiKeysApi = {
   async list(): Promise<ClientApiKey[]> {
     return parseClientApiKeys(await getConfigValue<unknown>(PATH, []));
@@ -53,32 +73,23 @@ export const apiKeysApi = {
 
   replace: (keys: ClientApiKey[]) => apiClient.put(PATH, keys.map(serializeClientApiKey)),
 
-  async update(index: number, value: string) {
-    const assertConnection = guardConfigConnection();
-    const keys = await apiKeysApi.list();
-    assertConnection();
-    assertIndex(keys, index);
-    keys[index] = { ...keys[index], key: value };
-    return apiKeysApi.replace(keys);
-  },
+  update: (index: number, value: string) =>
+    mutateKeys((keys) => {
+      assertIndex(keys, index);
+      keys[index] = { ...keys[index], key: value };
+    }),
 
-  async delete(index: number) {
-    const assertConnection = guardConfigConnection();
-    const keys = await apiKeysApi.list();
-    assertConnection();
-    assertIndex(keys, index);
-    keys.splice(index, 1);
-    return apiKeysApi.replace(keys);
-  },
+  delete: (index: number) =>
+    mutateKeys((keys) => {
+      assertIndex(keys, index);
+      keys.splice(index, 1);
+    }),
 
   /** Addressed by key, not index, so a list reordered elsewhere cannot rename the wrong entry. */
-  async rename(key: string, name: string) {
-    const assertConnection = guardConfigConnection();
-    const keys = await apiKeysApi.list();
-    assertConnection();
-    const index = keys.findIndex((entry) => entry.key === key);
-    if (index < 0) throw new RangeError('API key no longer exists');
-    keys[index] = { key, name };
-    return apiKeysApi.replace(keys);
-  },
+  rename: (key: string, name: string) =>
+    mutateKeys((keys) => {
+      const index = keys.findIndex((entry) => entry.key === key);
+      if (index < 0) throw new RangeError('API key no longer exists');
+      keys[index] = { key, name };
+    }),
 };
